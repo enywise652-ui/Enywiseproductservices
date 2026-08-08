@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — ENY_WISE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary-green: #115e3b;
+      --primary-dark: #0a3a24;
+      --bg-light: #f3f4f6;
+      --text-dark: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --white: #ffffff;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 260px;
+      background: var(--primary-dark);
+      color: white;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar-brand {
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 16px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.2s;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: var(--primary-green);
+    }
+
+    /* MAIN CONTENT */
+    .main-wrapper {
+      flex-grow: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      color: var(--primary-dark);
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--primary-green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* FORMS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media(max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: span 2;
+    }
+
+    @media(max-width: 768px) {
+      .form-group.full { grid-column: span 1; }
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    input, select, textarea {
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary-green);
+    }
+
+    .btn {
+      background: var(--primary-green);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-danger { background: #dc2626; }
+    .btn-secondary { background: #6b7280; }
+
+    /* TABLES */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 700;
+    }
+
+    .table-img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    .status-badge.featured { background: #dcfce7; color: #166534; }
+
+    /* UPLOADER PREVIEW */
+    .img-preview {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px dashed var(--border-color);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <i class="fa-solid fa-gauge-high"></i>
+      <span>ENY_WISE Admin</span>
+    </div>
+
+    <ul class="nav-list">
+      <li class="nav-item active" onclick="showTab('productsTab', this)">
+        <i class="fa-solid fa-box-open"></i> Products & Services
+      </li>
+      <li class="nav-item" onclick="showTab('portfolioTab', this)">
+        <i class="fa-solid fa-images"></i> Portfolio Gallery
+      </li>
+      <li class="nav-item" onclick="showTab('settingsTab', this)">
+        <i class="fa-solid fa-sliders"></i> Site Content
+      </li>
+      <li class="nav-item" onclick="showTab('aiTab', this)">
+        <i class="fa-solid fa-robot"></i> Grok AI Settings
+      </li>
+      <li class="nav-item" onclick="window.open('index.html', '_blank')">
+        <i class="fa-solid fa-globe"></i> View Main Website
+      </li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="main-wrapper">
+    
+    <!-- PRODUCTS MANAGEMENT TAB -->
+    <section id="productsTab">
+      <h1 class="page-title">Manage Products & Services</h1>
+
+      <!-- ADD / EDIT PRODUCT FORM CARD -->
+      <div class="card">
+        <div class="card-title">
+          <span id="productFormHeader">Add New Product/Service</span>
+          <button class="btn btn-secondary" style="display:none;" id="cancelEditBtn" onclick="resetProductForm()">Cancel Edit</button>
+        </div>
+
+        <form id="productForm" onsubmit="handleSaveProduct(event)">
+          <input type="hidden" id="editProductId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Product/Service Name</label>
+              <input type="text" id="prodNameInput" required placeholder="e.g. Flyer Design">
+            </div>
+
+            <div class="form-group">
+              <label>Category</label>
+              <select id="prodCatSelect" required>
+                <option value="Graphics">Graphics & Design</option>
+                <option value="Print">Printing & Packaging</option>
+                <option value="Digital">Web & Video</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Price (₦)</label>
+              <input type="number" id="prodPriceInput" required placeholder="5000">
+            </div>
+
+            <div class="form-group">
+              <label>Featured Item on Homepage</label>
+              <select id="prodFeaturedSelect">
+                <option value="true">Yes (Show on Homepage)</option>
+                <option value="false">No (Shop Only)</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label>Description</label>
+              <textarea id="prodDescInput" rows="3" required placeholder="Enter service description..."></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label>Product Image (Upload to Cloudinary or Enter URL)</label>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <input type="file" id="prodFileInput" accept="image/*" onchange="uploadToCloudinary(this, 'prodImgInput', 'prodImgPreview')">
+                <input type="text" id="prodImgInput" placeholder="Image URL" style="flex-grow:1;" required>
+              </div>
+              <img id="prodImgPreview" class="img-preview" src="1000589365.png">
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="margin-top:16px;">
+            <i class="fa-solid fa-floppy-disk"></i> Save Product
+          </button>
+        </form>
+      </div>
+
+      <!-- PRODUCT LIST TABLE -->
+      <div class="card">
+        <div class="card-title">Existing Products</div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Featured</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO GALLERY TAB -->
+    <section id="portfolioTab" style="display:none;">
+      <h1 class="page-title">Manage Portfolio Gallery</h1>
+
+      <div class="card">
+        <div class="card-title">Add Portfolio Item</div>
+        <form id="portfolioForm" onsubmit="handleSavePortfolio(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Project Title</label>
+              <input type="text" id="portTitleInput" required placeholder="e.g. Brand Design Project">
+            </div>
+
+            <div class="form-group">
+              <label>Project Image (Upload via Cloudinary)</label>
+              <input type="file" id="portFileInput" accept="image/*" onchange="uploadToCloudinary(this, 'portImgInput', 'portImgPreview')">
+              <input type="hidden" id="portImgInput" required>
+              <img id="portImgPreview" class="img-preview" src="1000589342.png">
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="margin-top:16px;">
+            <i class="fa-solid fa-plus"></i> Add to Portfolio
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Portfolio Items</div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="portfolioTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEBSITE CONTENT & CONTACT SETTINGS TAB -->
+    <section id="settingsTab" style="display:none;">
+      <h1 class="page-title">Website Content & Branding</h1>
+
+      <div class="card">
+        <form id="settingsForm" onsubmit="handleSaveSettings(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Company Name</label>
+              <input type="text" id="settCompanyName" required>
+            </div>
+
+            <div class="form-group">
+              <label>Phone / WhatsApp Number</label>
+              <input type="text" id="settPhone" required>
+            </div>
+
+            <div class="form-group">
+              <label>Support Email Address</label>
+              <input type="email" id="settEmail" required>
+            </div>
+
+            <div class="form-group">
+              <label>WhatsApp Number (Numeric only for links)</label>
+              <input type="text" id="settWhatsApp" required>
+            </div>
+
+            <div class="form-group full">
+              <label>Hero Title</label>
+              <input type="text" id="settHeroTitle" required>
+            </div>
+
+            <div class="form-group full">
+              <label>Hero Subtitle / Description</label>
+              <textarea id="settHeroDesc" rows="2" required></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label>About Us Detailed Description</label>
+              <textarea id="settAboutText" rows="5" required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Company Logo Image</label>
+              <input type="file" onchange="uploadToCloudinary(this, 'settLogoInput', 'settLogoPreview')">
+              <input type="text" id="settLogoInput" required>
+              <img id="settLogoPreview" class="img-preview">
+            </div>
+
+            <div class="form-group">
+              <label>Hero Banner Image</label>
+              <input type="file" onchange="uploadToCloudinary(this, 'settBannerInput', 'settBannerPreview')">
+              <input type="text" id="settBannerInput" required>
+              <img id="settBannerPreview" class="img-preview">
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="margin-top:20px;">
+            <i class="fa-solid fa-floppy-disk"></i> Update Website Settings
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- GROK AI CONFIGURATION TAB -->
+    <section id="aiTab" style="display:none;">
+      <h1 class="page-title">Grok AI Configuration</h1>
+
+      <div class="card">
+        <div class="card-title">xAI / Grok API Credentials</div>
+        <form id="aiForm" onsubmit="handleSaveAi(event)">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Grok API Key (xai-...)</label>
+              <input type="password" id="aiApiKeyInput" placeholder="Enter your xAI Grok key">
+            </div>
+
+            <div class="form-group">
+              <label>Default AI Model</label>
+              <select id="aiModelSelect">
+                <option value="grok-beta">grok-beta (Default)</option>
+                <option value="grok-2-vision-1212">grok-2-vision-1212</option>
+                <option value="grok-2-1212">grok-2-1212</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="margin-top:20px;">
+            <i class="fa-solid fa-robot"></i> Save AI Settings
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // CLOUDINARY DIRECT UNSIGNED UPLOAD CONFIGURATION
+    const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dq7lo9prp/image/upload";
+    const CLOUDINARY_PRESET = "school_upload";
+
+    // DEFAULTS & INITIALIZATION
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: "Flyer Design (Digital)", category: "Graphics", price: 5000, desc: "High-resolution eye-catching event or corporate flyer graphics.", img: "1000589365.png", featured: true },
+      { id: 2, name: "Banner & Flex Printing", category: "Print", price: 15000, desc: "Durable high-quality vinyl printing for indoor and outdoor branding.", img: "1000589342.png", featured: true },
+      { id: 3, name: "Business Cards (500 Pcs)", category: "Print", price: 12000, desc: "Premium double-sided matte/gloss finish business card print.", img: "1000589365.png", featured: true },
+      { id: 4, name: "Web Design & Web App", category: "Digital", price: 85000, desc: "Custom modern responsive website or web app build.", img: "1000589335.png", featured: true }
+    ];
+
+    const DEFAULT_PORTFOLIO = [
+      { id: 1, title: "Brand Identity Design", img: "1000589365.png" },
+      { id: 2, title: "Large Format Flex Banner", img: "1000589342.png" }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      companyName: "ENY_WISE Graphics, Web App & Print",
+      phone: "090 2521 3498",
+      email: "enywise652@gmail.com",
+      whatsapp: "09025213498",
+      heroTitle: "ENY_WISE GRAPHICS, WEB APP & PRINT",
+      heroDesc: "At ENY_WISE, we believe powerful design and seamless digital experiences elevate businesses. Our mission is to transform your brand through modern graphic designs, high-quality printing, stunning video editing, and dynamic web app development.",
+      aboutText: "ENY_WISE Graphics, Web App & Print is a full-service creative agency and digital solution center dedicated to delivering top-tier visual and technical services.",
+      logoUrl: "1000210140.png",
+      bannerUrl: "1000589342.png",
+      grokApiKey: "",
+      grokModel: "grok-beta"
+    };
+
+    function getData(key, fallback) {
+      const stored = localStorage.getItem(key);
+      return stored ? JSON.parse(stored) : fallback;
+    }
+
+    function saveData(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    let PRODUCTS = getData('ENY_PRODUCTS', DEFAULT_PRODUCTS);
+    let PORTFOLIO = getData('ENY_PORTFOLIO', DEFAULT_PORTFOLIO);
+    let SETTINGS = getData('ENY_SETTINGS', DEFAULT_SETTINGS);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProductsTable();
+      renderPortfolioTable();
+      populateSettingsForm();
+    });
+
+    /* TAB NAVIGATION */
+    function showTab(tabId, element) {
+      ['productsTab', 'portfolioTab', 'settingsTab', 'aiTab'].forEach(id => {
+        document.getElementById(id).style.display = id === tabId ? 'block' : 'none';
+      });
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      if(element) element.classList.add('active');
+    }
+
+    /* CLOUDINARY REAL IMAGE UPLOADER */
+    async function uploadToCloudinary(fileInput, targetInputId, previewImgId) {
+      const file = fileInput.files[0];
+      if(!file) return;
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', CLOUDINARY_PRESET);
+
+      try {
+        const res = await fetch(CLOUDINARY_URL, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        
+        if(data.secure_url) {
+          document.getElementById(targetInputId).value = data.secure_url;
+          if(previewImgId) document.getElementById(previewImgId).src = data.secure_url;
+          alert('Image successfully uploaded to Cloudinary!');
+        } else {
+          alert('Upload failed. Check preset parameters.');
+        }
+      } catch (err) {
+        alert('Cloudinary upload error: ' + err.message);
+      }
+    }
+
+    /* PRODUCTS MANAGEMENT */
+    function renderProductsTable() {
+      const tbody = document.getElementById('productTableBody');
+      tbody.innerHTML = PRODUCTS.map(p => `
+        <tr>
+          <td><img src="${p.img}" class="table-img"></td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.category}</td>
+          <td>₦${Number(p.price).toLocaleString()}</td>
+          <td><span class="status-badge ${p.featured ? 'featured' : ''}">${p.featured ? 'Yes' : 'No'}</span></td>
+          <td>
+            <button class="btn" style="padding:4px 8px; font-size:0.75rem;" onclick="editProduct(${p.id})"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger" style="padding:4px 8px; font-size:0.75rem;" onclick="deleteProduct(${p.id})"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function handleSaveProduct(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editProductId').value;
+      const name = document.getElementById('prodNameInput').value;
+      const category = document.getElementById('prodCatSelect').value;
+      const price = Number(document.getElementById('prodPriceInput').value);
+      const featured = document.getElementById('prodFeaturedSelect').value === 'true';
+      const desc = document.getElementById('prodDescInput').value;
+      const img = document.getElementById('prodImgInput').value;
+
+      if(editId) {
+        PRODUCTS = PRODUCTS.map(p => p.id === Number(editId) ? { id: Number(editId), name, category, price, featured, desc, img } : p);
+      } else {
+        const newId = PRODUCTS.length ? Math.max(...PRODUCTS.map(p => p.id)) + 1 : 1;
+        PRODUCTS.push({ id: newId, name, category, price, featured, desc, img });
+      }
+
+      saveData('ENY_PRODUCTS', PRODUCTS);
+      renderProductsTable();
+      resetProductForm();
+      alert('Product saved and synced with main website!');
+    }
+
+    function editProduct(id) {
+      const p = PRODUCTS.find(item => item.id === id);
+      if(!p) return;
+
+      document.getElementById('editProductId').value = p.id;
+      document.getElementById('prodNameInput').value = p.name;
+      document.getElementById('prodCatSelect').value = p.category;
+      document.getElementById('prodPriceInput').value = p.price;
+      document.getElementById('prodFeaturedSelect').value = p.featured ? 'true' : 'false';
+      document.getElementById('prodDescInput').value = p.desc;
+      document.getElementById('prodImgInput').value = p.img;
+      document.getElementById('prodImgPreview').src = p.img;
+
+      document.getElementById('productFormHeader').innerText = 'Edit Product/Service';
+      document.getElementById('cancelEditBtn').style.display = 'inline-block';
+    }
+
+    function deleteProduct(id) {
+      if(confirm('Are you sure you want to delete this product?')) {
+        PRODUCTS = PRODUCTS.filter(p => p.id !== id);
+        saveData('ENY_PRODUCTS', PRODUCTS);
+        renderProductsTable();
+      }
+    }
+
+    function resetProductForm() {
+      document.getElementById('productForm').reset();
+      document.getElementById('editProductId').value = '';
+      document.getElementById('productFormHeader').innerText = 'Add New Product/Service';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
+    /* PORTFOLIO MANAGEMENT */
+    function renderPortfolioTable() {
+      const tbody = document.getElementById('portfolioTableBody');
+      tbody.innerHTML = PORTFOLIO.map(item => `
+        <tr>
+          <td><img src="${item.img}" class="table-img"></td>
+          <td><strong>${item.title}</strong></td>
+          <td>
+            <button class="btn btn-danger" style="padding:4px 8px; font-size:0.75rem;" onclick="deletePortfolio(${item.id})"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function handleSavePortfolio(e) {
+      e.preventDefault();
+      const title = document.getElementById('portTitleInput').value;
+      const img = document.getElementById('portImgInput').value;
+
+      const newId = PORTFOLIO.length ? Math.max(...PORTFOLIO.map(p => p.id)) + 1 : 1;
+      PORTFOLIO.push({ id: newId, title, img });
+
+      saveData('ENY_PORTFOLIO', PORTFOLIO);
+      renderPortfolioTable();
+      document.getElementById('portfolioForm').reset();
+      alert('Portfolio item added!');
+    }
+
+    function deletePortfolio(id) {
+      if(confirm('Delete portfolio item?')) {
+        PORTFOLIO = PORTFOLIO.filter(p => p.id !== id);
+        saveData('ENY_PORTFOLIO', PORTFOLIO);
+        renderPortfolioTable();
+      }
+    }
+
+    /* WEBSITE CONTENT SETTINGS */
+    function populateSettingsForm() {
+      document.getElementById('settCompanyName').value = SETTINGS.companyName;
+      document.getElementById('settPhone').value = SETTINGS.phone;
+      document.getElementById('settEmail').value = SETTINGS.email;
+      document.getElementById('settWhatsApp').value = SETTINGS.whatsapp;
+      document.getElementById('settHeroTitle').value = SETTINGS.heroTitle;
+      document.getElementById('settHeroDesc').value = SETTINGS.heroDesc;
+      document.getElementById('settAboutText').value = SETTINGS.aboutText;
+      document.getElementById('settLogoInput').value = SETTINGS.logoUrl;
+      document.getElementById('settLogoPreview').src = SETTINGS.logoUrl;
+      document.getElementById('settBannerInput').value = SETTINGS.bannerUrl;
+      document.getElementById('settBannerPreview').src = SETTINGS.bannerUrl;
+
+      document.getElementById('aiApiKeyInput').value = SETTINGS.grokApiKey || '';
+      document.getElementById('aiModelSelect').value = SETTINGS.grokModel || 'grok-beta';
+    }
+
+    function handleSaveSettings(e) {
+      e.preventDefault();
+      SETTINGS.companyName = document.getElementById('settCompanyName').value;
+      SETTINGS.phone = document.getElementById('settPhone').value;
+      SETTINGS.email = document.getElementById('settEmail').value;
+      SETTINGS.whatsapp = document.getElementById('settWhatsApp').value;
+      SETTINGS.heroTitle = document.getElementById('settHeroTitle').value;
+      SETTINGS.heroDesc = document.getElementById('settHeroDesc').value;
+      SETTINGS.aboutText = document.getElementById('settAboutText').value;
+      SETTINGS.logoUrl = document.getElementById('settLogoInput').value;
+      SETTINGS.bannerUrl = document.getElementById('settBannerInput').value;
+
+      saveData('ENY_SETTINGS', SETTINGS);
+      alert('Website settings saved and live!');
+    }
+
+    function handleSaveAi(e) {
+      e.preventDefault();
+      SETTINGS.grokApiKey = document.getElementById('aiApiKeyInput').value;
+      SETTINGS.grokModel = document.getElementById('aiModelSelect').value;
+
+      saveData('ENY_SETTINGS', SETTINGS);
+      alert('Grok AI configuration updated!');
+    }
+  </script>
+</body>
+</html>
